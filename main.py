@@ -1,0 +1,32 @@
+#!/usr/bin/env python3
+"""Write the Funniest Thing Your Phone Would Say entry to $MAKEFUN_OUTPUT_DIR/entry.txt.
+
+The entry text lives in entry.txt next to this file and is loaded via a
+__file__-relative absolute path, so the program works regardless of the
+current working directory. The gate allows one line of 1 to 200 characters.
+"""
+import os
+
+MAX_CHARS = 200
+
+
+def main():
+    entry_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "entry.txt")
+    with open(entry_path, encoding="utf-8") as f:
+        text = f.read().strip()
+    if not text:
+        raise SystemExit("entry.txt is empty")
+    if "\n" in text:
+        raise SystemExit("entry must be a single line")
+    if len(text) > MAX_CHARS:
+        raise SystemExit("entry exceeds %d characters: %d" % (MAX_CHARS, len(text)))
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(out_dir, exist_ok=True)
+    out_path = os.path.join(out_dir, "entry.txt")
+    with open(out_path, "w", encoding="utf-8") as f:
+        f.write(text)
+    print(text)
+
+
+if __name__ == "__main__":
+    main()
